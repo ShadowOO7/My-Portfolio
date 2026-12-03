@@ -1,101 +1,94 @@
 import React, { useState } from 'react';
-import './Contact.css';
-import NotificationModal from './NotificationModal'; // Import the new modal component
+import { profile } from '../data';
 
-function Contact() {
-  const [status, setStatus] = useState(""); // Current submission status
-  const [modalMessage, setModalMessage] = useState(""); // Message for the modal
-  const [modalType, setModalType] = useState(""); // Type for the modal ('success' or 'error')
+export default function Contact() {
+  const [status, setStatus] = useState({ state: 'idle', text: '' });
+  const [copied, setCopied] = useState(false);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setStatus("submitting"); // Set status to show loading indicator on button
-
-    const form = e.target;
-    const data = new FormData(form);
-    const formspreeUrl = form.action;
-
+  const copyEmail = async () => {
     try {
-      const response = await fetch(formspreeUrl, {
-        method: "POST",
-        body: data,
-        headers: {
-            'Accept': 'application/json'
-        }
-      });
-
-      if (response.ok) {
-        setStatus("success");
-        setModalMessage("Thank you for contacting me! I'll get back to you soon.");
-        setModalType("success");
-        form.reset(); // Clear the form fields
-      } else {
-        const errorData = await response.json();
-        console.error("Form submission error:", errorData);
-        setStatus("error");
-        setModalMessage("Oops! There was an error sending your message. Please try again later.");
-        setModalType("error");
-      }
-    } catch (error) {
-      console.error("Network or fetch error:", error);
-      setStatus("error");
-      setModalMessage("A network error occurred. Please check your internet connection and try again.");
-      setModalType("error");
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch (err) {
+      window.location.href = `mailto:${profile.email}`;
     }
   };
 
-  // Function to close the modal
-  const handleCloseModal = () => {
-    setModalMessage("");
-    setModalType("");
-    setStatus(""); // Reset status after modal is closed
+  const submit = async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    setStatus({ state: 'sending', text: '' });
+    try {
+      const res = await fetch(profile.formAction, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' },
+      });
+      if (res.ok) {
+        form.reset();
+        setStatus({ state: 'sent', text: 'Message sent. I’ll reply by email.' });
+      } else {
+        setStatus({ state: 'error', text: 'The message wasn’t sent. Try again, or email me directly.' });
+      }
+    } catch (err) {
+      setStatus({ state: 'error', text: 'No connection. Check your network and send again.' });
+    }
   };
 
   return (
-    <section id="contact" className="contact-section">
-      <div className="section-header">
-        <h2>Get In Touch</h2>
-      </div>
-      <div className="contact-content">
-        <p>
-          I'm always open to new opportunities, collaborations, or just a friendly chat! Feel free to reach out to me.
-        </p>
-        <div className="contact-info">
-          <p>Email: <a href="mailto:shekharn402@gmail.com" className="contact-link">shekharn402@gmail.com</a></p>
-          <p>LinkedIn: <a href="https://www.linkedin.com/in/shekhar-nayak-21ab1b212/" target="_blank" rel="noopener noreferrer" className="contact-link">Shekhar Nayak</a></p>
+    <section id="contact" className="section">
+      <div className="wrap section-grid">
+        <h2 className="section-title">Get in touch</h2>
+        <div>
+          <p className="prose-lead">Open to new opportunities, collaborations, or a friendly chat.</p>
+          <div className="email-row">
+            <a className="email" href={`mailto:${profile.email}`}>{profile.email}</a>
+            <button type="button" className="btn btn-small btn-ghost" onClick={copyEmail}>
+              {copied ? 'Copied' : 'Copy email'}
+            </button>
+          </div>
+
+          <ul className="elsewhere">
+            {profile.links.map((l) => (
+              <li key={l.label}>
+                <a href={l.href} target="_blank" rel="noopener noreferrer">
+                  <span className="el-label">{l.label}</span>
+                  <span className="el-handle">{l.handle}</span>
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href={profile.resume} target="_blank" rel="noopener noreferrer">
+                <span className="el-label">Resume</span>
+                <span className="el-handle">View on Google Drive</span>
+              </a>
+            </li>
+          </ul>
+
+          <form className="form" action={profile.formAction} method="POST" onSubmit={submit}>
+            <label>
+              <span>Name</span>
+              <input type="text" name="name" autoComplete="name" required />
+            </label>
+            <label>
+              <span>Email</span>
+              <input type="email" name="_replyto" autoComplete="email" required />
+            </label>
+            <label>
+              <span>Message</span>
+              <textarea name="message" rows="5" required />
+            </label>
+            <input type="text" name="_gotcha" tabIndex="-1" autoComplete="off" className="hp" aria-hidden="true" />
+            <div className="form-end">
+              <button type="submit" className="btn btn-primary" disabled={status.state === 'sending'}>
+                {status.state === 'sending' ? 'Sending' : 'Send message'}
+              </button>
+              <p role="status" className={`form-status ${status.state}`}>{status.text}</p>
+            </div>
+          </form>
         </div>
-
-        <form className="contact-form" action="https://formspree.io/f/xqalareo" method="POST" onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="name">Name:</label>
-            <input type="text" id="name" name="name" required />
-          </div>
-          <div className="form-group">
-            <label htmlFor="email">Email:</label>
-            <input type="email" id="email" name="_replyto" required />
-          </div>
-          <div className="form-group">
-            <label htmlFor="message">Message:</label>
-            <textarea id="message" name="message" rows="5" required></textarea>
-          </div>
-          <button type="submit" className="submit-btn" disabled={status === "submitting"}>
-            {status === "submitting" ? "Sending..." : "Send Message"}
-          </button>
-        </form>
-
-        <p className="form-note">
-          {/* <a href="https://formspree.io/" target="_blank" rel="noopener noreferrer">This form is powered by Formspree.</a> */}
-        </p>
       </div>
-
-      {/* Notification Modal rendered here */}
-      <NotificationModal
-        message={modalMessage}
-        type={modalType}
-        onClose={handleCloseModal}
-      />
     </section>
   );
 }
-
-export default Contact;

@@ -1,45 +1,34 @@
 import React from 'react';
-import './Skills.css';
+import { skillGroups, skillUses } from '../data';
 
-const skillGroups = [
-  {
-    category: "AI / ML / GenAI",
-    skills: ["PyTorch", "HuggingFace Transformers", "PEFT", "LoRA", "QLoRA", "LangChain", "Sentence-Transformers", "CLIP", "LLMs", "RAG", "Multimodal Systems", "Agentic AI"],
-  },
-  {
-    category: "Vector & Search",
-    skills: ["FAISS", "ChromaDB", "BM25", "Embedding Models", "Semantic Search"],
-  },
-  {
-    category: "Programming & Data",
-    skills: ["Python", "C++", "SQL", "MySQL", "MongoDB"],
-  },
-  {
-    category: "Tools & Platforms",
-    skills: ["Git", "Docker", "Linux", "Google Colab", "Hugging Face Hub", "Weights & Biases", "Kaggle"],
-  },
-];
+const show = (skill) => window.dispatchEvent(new CustomEvent('show-skill', { detail: skill }));
 
-function Skills() {
+export default function Skills() {
   return (
-    <section id="skills" className="skills-section">
-      <div className="section-header">
-        <h2>Skills</h2>
-      </div>
-      <div className="skills-groups">
-        {skillGroups.map((group, i) => (
-          <div key={i} className="skill-group">
-            <h3>{group.category}</h3>
-            <div className="skills-pills">
-              {group.skills.map((skill, j) => (
-                <span key={j} className="skill-pill">{skill}</span>
-              ))}
+    <section id="skills" className="section">
+      <div className="wrap section-grid">
+        <h2 className="section-title">Skills</h2>
+        <div>
+          <p className="skills-hint">Underlined skills open the projects that use them.</p>
+          {skillGroups.map((g) => (
+            <div key={g.category} className="skill-row">
+              <h3>{g.category}</h3>
+              <ul className="skill-items">
+                {g.skills.map((s) => {
+                  const n = (skillUses[s] || []).length;
+                  return (
+                    <li key={s}>
+                      {n > 0
+                        ? <button type="button" className="skill-btn" title={`Used in ${n} project${n > 1 ? 's' : ''}`} onClick={() => show(s)}>{s}</button>
+                        : s}
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </section>
   );
 }
-
-export default Skills;
