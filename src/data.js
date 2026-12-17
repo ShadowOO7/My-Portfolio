@@ -40,7 +40,7 @@ export const projects = [
     description: 'Ask questions about datasets in plain language. Multi-agent system with planning, SQL generation and execution (routes to Python when needed), validation, charting, and honest explanations. LangGraph orchestration, MCP tool servers, self-correction loop, ChromaDB memory, and an eval harness with ground-truth checks.',
     technologies: ['LangGraph', 'MCP', 'SQL', 'Python', 'ChromaDB', 'Multi-Agent', 'LLM Guardrails'],
     githubLink: 'https://github.com/ShadowOO7/AskMyData-Multi-Agent-AI-Data-Analyst',
-    Live_website:'https://askmydata-ask-your-spreadsheet-in-plain-english-37rmutmvi47ujv.streamlit.app',
+    liveLink:'https://askmydata-ask-your-spreadsheet-in-plain-english-37rmutmvi47ujv.streamlit.app',
     diagram: {
       caption: 'Six agents and three MCP tool servers. Select an agent.',
       stages: [
