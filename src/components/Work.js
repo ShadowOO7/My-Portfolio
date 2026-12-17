@@ -92,9 +92,9 @@ export default function Work() {
                         </ul>
                         <a className="link" href={p.githubLink} target="_blank" rel="noopener noreferrer">View on GitHub</a>
                         {p.liveLink && (
-                        <a className="link" href={p.liveLink} target="_blank" rel="noopener noreferrer">
-                          View live website
-                        </a>
+                          <a className="link" href={p.liveLink} target="_blank" rel="noopener noreferrer">
+                            View live website
+                          </a>
                         )}
                       </div>
                     </div>
