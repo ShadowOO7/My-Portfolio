@@ -91,6 +91,11 @@ export default function Work() {
                           {p.technologies.map((t) => <li key={t}>{t}</li>)}
                         </ul>
                         <a className="link" href={p.githubLink} target="_blank" rel="noopener noreferrer">View on GitHub</a>
+                        {p.liveLink && (
+                        <a className="link" href={p.liveLink} target="_blank" rel="noopener noreferrer">
+                          View live website
+                        </a>
+                        )}
                       </div>
                     </div>
                   </div>
