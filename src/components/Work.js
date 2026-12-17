@@ -90,12 +90,14 @@ export default function Work() {
                         <ul className="stack">
                           {p.technologies.map((t) => <li key={t}>{t}</li>)}
                         </ul>
-                        <a className="link" href={p.githubLink} target="_blank" rel="noopener noreferrer">View on GitHub</a>
-                        {p.liveLink && (
-                          <a className="link" href={p.liveLink} target="_blank" rel="noopener noreferrer">
-                            View live website
-                          </a>
-                        )}
+                        <div className="project-actions">
+                          <a className="link" href={p.githubLink} target="_blank" rel="noopener noreferrer">View on GitHub</a>
+                          {p.liveLink && (
+                            <a className="link" href={p.liveLink} target="_blank" rel="noopener noreferrer">
+                              View live website
+                            </a>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
